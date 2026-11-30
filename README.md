@@ -121,7 +121,7 @@ The agent stops for your approval after the beat table, the look, and a 30 secon
 cd skills/cinematic-film/scripts
 python3 new_project.py ~/wright --example
 python3 fetch_commons.py get --project ~/wright
-python3 make_map.py --project ~/wright && python3 prep_assets.py --project ~/wright
+python3 make_map.py --project ~/wright && python3 get_fonts.py --project ~/wright && python3 prep_assets.py --project ~/wright
 python3 tts_say.py --project ~/wright && python3 split_takes.py --project ~/wright && python3 build_narration.py --project ~/wright
 python3 render.py --project ~/wright --size 1280x720 --out out/draft.mp4 --audio audio/narration.m4a
 ```

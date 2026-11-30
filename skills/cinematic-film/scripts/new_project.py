@@ -38,7 +38,12 @@ def main():
         s = json.loads(sp.read_text()); s["title"] = a.title
         sp.write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n")
     print(f"created {dst} from {src.name}")
-    print("next: write script.json, then  make_beats.py -> tts_say.py -> split_takes.py -> build_narration.py")
+    if a.example:
+        print("next: fetch_commons.py get -> make_map.py -> get_fonts.py (Linux, Windows) -> prep_assets.py -> "
+              "tts_say.py -> split_takes.py -> build_narration.py -> render.py")
+    else:
+        print("next: write script.json, then  make_beats.py (approve it) -> fetch_commons.py get -> make_map.py (if it travels) -> "
+              "get_fonts.py (Linux, Windows) -> prep_assets.py -> tts_say.py -> split_takes.py -> build_narration.py -> render.py --probe")
 
 
 if __name__ == "__main__":

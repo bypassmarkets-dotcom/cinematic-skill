@@ -18,6 +18,10 @@ credit and licence yourself from the archive's record page (Library of Congress,
 Search tips: Commons search matches file names and descriptions, so search the archive's words
 ("first flight", "Kitty Hawk 1903"), then open the category of a good hit to see its siblings.
 Large originals are fetched as 3200 px renders, which is more than a print on screen ever needs.
+PDFs (newspaper scans), video and SVG are never downloaded as originals (one 1925 newspaper PDF was 447 MB and
+the engine cannot open it): Commons' own JPEG render is fetched instead, which is page 1 of a PDF or a poster
+frame of a video. For another page, find the scan on the Internet Archive and use a "url" entry.
+`get` writes credits.md every time it runs.
 """
 import argparse
 import html
@@ -113,9 +117,16 @@ def cmd_get(a):
             ok = bool(FREE.search(d["license"] or ""))
             if not ok and not a.allow_nonfree:
                 print(f"{p['id']}: REFUSED, licence {d['license']!r} is not free ({d['source']})"); refused += 1; continue
-            url = d["thumb"] if d["thumb"] and (d["w"] or 0) > 3200 and "svg" not in (d["mime"] or "") else d["url"]
-            if "svg" in (d["mime"] or ""):
+            mime = d["mime"] or ""
+            is_image = mime.startswith("image/") and "svg" not in mime and "tiff" not in mime
+            if not is_image:
+                # PDFs (newspaper scans), video, SVG and TIFF: the original is huge or not an image the engine can
+                # open (a 1925 newspaper PDF was 447 MB). Commons renders page 1 / a poster frame as a JPEG or PNG.
+                if not d["thumb"]:
+                    print(f"{p['id']}: {title} is {mime or 'not an image'} and Commons has no rendering of it; use another file"); refused += 1; continue
                 url = d["thumb"]
+            else:
+                url = d["thumb"] if d["thumb"] and (d["w"] or 0) > 3200 else d["url"]
             ext = pathlib.Path(urllib.parse.urlparse(url).path).suffix.lower() or ".jpg"
             fname = p["file"] if have and not a.force else f"{p['id']}_{re.sub(r'[^A-Za-z0-9]+', '_', title[5:].rsplit('.', 1)[0])[:48]}{ext}"
             if not have or a.force:
@@ -134,6 +145,7 @@ def cmd_get(a):
         else:
             print(f"{p['id']}: no 'commons' or 'url' and no file in assets/photos/; add one")
     (proj / "photos.json").write_text(json.dumps(spec, indent=1, ensure_ascii=False) + "\n")
+    cmd_credits(a)                       # credits.md always matches photos.json, nobody has to remember a second command
     if refused:
         sys.exit(f"{refused} image(s) not downloaded; replace them or decide on the rights yourself")
 

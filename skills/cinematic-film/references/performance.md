@@ -28,6 +28,8 @@ Each render worker builds its own copy of the film and runs its own encoder.
 - x264 runs with `-rc-lookahead 10 -threads 2` at 2000 px wide and up (its lookahead alone took about 2 GB at 4K)
 - grain is half resolution and changes every second frame (full-resolution grain every frame made a 38 s clip 625 MB)
 
+Small machines work too. On a 1 GB, 2-core sandbox `render.py` picked 1 worker and drew 960x540 at about 5 fps and 640x360 at about 11 fps, so the 89 second example took about 4 minutes at 640x360. Start long renders detached (`setsid -f ... > render.log 2>&1 < /dev/null`) and poll the log, because a command that outlives the tool's timeout is killed with its render.
+
 ## Choosing a resolution
 
 - **Drafts**: 1280x720.

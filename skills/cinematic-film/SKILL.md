@@ -59,13 +59,13 @@ Stop for the user's approval at the four gates (marked **Gate**).
 1. **Story.** Research, then write `script.json`: takes (sections) of lines, each with `text`, `spoken` (numbers as words), `hero` and `typed`. Keep fact notes alongside. 60 to 90 seconds is about 150 to 230 words. Details are in `references/story.md`.
 2. **Beat table.** Run `scripts/make_beats.py` and fix every lint warning. **Gate:** the user approves `beats.md`, including the facts.
 3. **Images.** List every image in `photos.json`: its id, kind and where it comes from.
-   - Archive images: `fetch_commons.py search`, `category` and `get`.
+   - Archive images: `fetch_commons.py search`, `category` and `get` (`get` also writes `credits.md`; a PDF or video file gets Commons' JPEG render, so a newspaper scan arrives as page 1).
    - The user's own files: drop them in `<project>/assets/photos/`.
    - AI stills: generate them in one style (the `motion-assets` skill plans and prices them).
    - `references/archive.md` covers other archives and the rights rules.
 4. **Scratch voice.** Run `tts_say.py`, then `split_takes.py`, then `build_narration.py`. Listen to every line `split_takes.py` flags. Now the timings are real.
 5. **Assets.** Run `make_map.py` if the story travels, then `prep_assets.py`.
-6. **Scene.** Write `scene.py`: lay out the board in clusters per section, add items on `doc.L`/`doc.W` times, then camera and spotlight keys (`film.shot`). Read `references/film.md`. Both shipped projects show the patterns: `assets/template/scene.py` (explainer, studio look) and `assets/wright-flyer/scene.py` (documentary, every item type).
+6. **Scene.** Write `scene.py`: lay out the board in clusters per section, add items on `doc.L`/`doc.W` times, then camera and spotlight keys (`film.shot`). Read `references/film.md`. Both shipped projects show the patterns: `assets/template/scene.py` (explainer, studio look) and `assets/wright-flyer/scene.py` (documentary: prints, typeset documents, maps, routes, counters, stamps, pen marks, string).
 7. **Look test.** Run `render.py --probe` on one still per line at 1280x720 and look at all of them, then `--strip` on every big camera move. **Gate:** show the user stills of the opening and the look.
 8. **Draft.** Render the first 30 seconds at 1280x720 with the scratch voice. **Gate:** the user watches it.
 9. **Final voice.** Record it with any TTS or a person (`references/voice.md`). Run split, build, and probes again; nothing in the scene changes.
@@ -86,15 +86,17 @@ Look at the stills before you claim anything works. These are the mistakes that 
 ## Shipped projects
 
 - `assets/template/`: "From Cherry to Cup", a 25 second explainer in the studio look, made of cards, arrows and a counter, with no images. `new_project.py my-film` copies it. Give it a scratch voice and it renders.
-- `assets/wright-flyer/`: "Twelve Seconds", a 90 second documentary about the first flight and the $50,000 rival who crashed twice. It uses seven public-domain photos, the US map, two typeset documents and every item type.
+- `assets/wright-flyer/`: "Twelve Seconds", a 90 second documentary about the first flight and the $50,000 rival who crashed twice. It uses seven public-domain photos, the US map, two typeset documents, and most item types (see below for the ones it does not use).
 
 ```bash
 python3 scripts/new_project.py wright --example
 python3 scripts/fetch_commons.py get --project wright
-python3 scripts/make_map.py --project wright && python3 scripts/prep_assets.py --project wright
+python3 scripts/make_map.py --project wright && python3 scripts/get_fonts.py --project wright && python3 scripts/prep_assets.py --project wright
 python3 scripts/tts_say.py --project wright && python3 scripts/split_takes.py --project wright && python3 scripts/build_narration.py --project wright
 python3 scripts/render.py --project wright --size 1280x720 --out out/draft.mp4 --audio audio/narration.m4a
 ```
+
+The two projects do not draw `MapPin`, `Chalk`, `Ledger`, `OpenLedger`, `FilmFrame`, `Holes` or `DotField`. They are in the engine and `references/film.md` but no shipped film renders them, so probe a still of each before relying on it.
 
 ## Related skills
 

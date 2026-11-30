@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `fetch_commons.py get` writes `credits.md` itself (it was only written by a separate `credits` command nobody was told to run), and fetches Commons' JPEG render of PDFs, video and SVG instead of the original (one newspaper PDF was 447 MB and crashed `prep_assets.py`).
+- `new_project.py` prints the whole command chain; the Linux font step (`get_fonts.py`) is in the example commands.
+- Docs no longer say the documentary uses "every item type": seven engine items are not drawn by either shipped project. Added a note on small machines to `references/performance.md`.
+
 ## 1.0.1 (2026-11-09)
 
 - `get_fonts.py` fetches open-licensed fonts (Bebas Neue, Homemade Apple) for text roles that Linux and Windows cannot match, so labels, stamps and handwriting keep their look. `check_setup.py` points to it.
